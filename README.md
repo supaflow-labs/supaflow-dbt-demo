@@ -291,3 +291,25 @@ seed `ref()` inputs with the corresponding declared `source()` inputs; stop load
 seeds into those live namespaces. Revalidate account/role-specific metadata and
 identity matching first. A future SFMC activation video can consume the audience
 after destination mapping, consent and suppression rules are verified.
+
+## Local DuckDB benchmark
+
+In a separate Python 3.13 virtual environment, run the following from the repository root.
+Choose a new output directory outside the repository.
+
+```sh
+python -m pip install -r requirements-duckdb.txt
+python scripts/duckdb_demo.py /tmp/customer-expansion-demo
+```
+
+The runner converts the synthetic seeds to typed Parquet, exposes them as views in
+a local SUPA_DB.duckdb file, and runs the models, snapshot and tests twice.
+Keep that directory intact for the Parquet views. The standalone business.duckdb
+contains only the four intermediate models and three marts for ontology evaluation.
+The expected answers stay in the test fixture. No managed agent or AWS access is involved.
+Snowflake source freshness checks remain in the Snowflake workflow.
+
+```sql
+select customer_name, paid_invoice_amount
+from expansion_audience order by customer_key;
+```

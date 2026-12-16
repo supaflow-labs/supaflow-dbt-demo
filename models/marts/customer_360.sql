@@ -16,7 +16,7 @@ with assessed as (
         p.purchased_products,
         coalesce(p.has_expansion_product, false) as has_expansion_product,
         e.last_click_at,
-        to_date('{{ var("demo_as_of_date") }}') as as_of_date,
+        date '{{ var("demo_as_of_date") }}' as as_of_date,
         case
             when a.account_id is null then 'missing_salesforce_match'
             when coalesce(a.is_deleted, false) then 'deleted_account'
@@ -33,7 +33,7 @@ with assessed as (
             when coalesce(f.paid_invoice_amount, 0) <= 0 then 'no_paid_invoice'
             when coalesce(p.has_expansion_product, false) then 'already_has_expansion_product'
             when e.last_click_at is null then 'no_engagement'
-            when e.last_click_at < dateadd(day, -30, to_date('{{ var("demo_as_of_date") }}')) then 'stale_engagement'
+            when e.last_click_at < (date '{{ var("demo_as_of_date") }}' - 30) then 'stale_engagement'
             else 'eligible'
         end as eligibility_reason
     from {{ ref('stg_customer_identity') }} x

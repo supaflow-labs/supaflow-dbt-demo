@@ -6,7 +6,7 @@ from {{ ref('netsuite_transaction') }} where currency <> 1 or voided not in ('T'
 union all
 select 'future_event'
 from {{ ref('sfmc_event') }}
-where eventdate >= dateadd(day, 1, to_date('{{ var("demo_as_of_date") }}'))
+where eventdate >= (date '{{ var("demo_as_of_date") }}' + 1)
 union all
 select 'non_synthetic_email'
 from {{ ref('sfmc_subscribers') }} where emailaddress not like '%@example.com'
