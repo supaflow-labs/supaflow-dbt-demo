@@ -8,4 +8,4 @@ select
     foreignamountunpaid as unpaid_amount
 from {{ ref('netsuite_transaction') }}
 where type = 'CustInvc' and voided = 'F' and currency = 1
-  and trandate <= to_date('{{ var("demo_as_of_date") }}')
+  and trandate <= date '{{ var("demo_as_of_date") }}'

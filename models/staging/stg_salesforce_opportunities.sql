@@ -8,4 +8,4 @@ select
     isdeleted as is_deleted
 from {{ ref('salesforce_opportunity') }}
 where not coalesce(isdeleted, false)
-  and (not coalesce(isclosed, false) or closedate <= to_date('{{ var("demo_as_of_date") }}'))
+  and (not coalesce(isclosed, false) or closedate <= date '{{ var("demo_as_of_date") }}')
