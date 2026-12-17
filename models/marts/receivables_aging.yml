@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: receivables_aging
+    description: >
+      One row per open, non-void NetSuite invoice in the demo's USD ledger.
+      Age the recorded balance at the demo reporting date. Payment history is
+      unavailable, so changing the date does not reconstruct past balances.
+    columns:
+      - name: invoice_id
+        description: NetSuite transaction identifier. Count rows to count open invoices.
+        data_tests: [unique, not_null]
+      - name: customer_key
+        description: Optional link to customer_360. Count distinct keys for mapped customers.
+      - name: aging_bucket
+        description: Current includes today. Unknown means the due date is missing.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['current', '1-30', '31-60', '61-90', '91+', 'unknown']
+      - name: outstanding_amount
+        description: Remaining USD after payments. Sum across invoices, including current balances.
+        data_tests: [not_null]
+      - name: overdue_amount
+        description: Outstanding USD strictly past due. Sum to measure the collections balance.
+        data_tests: [not_null]

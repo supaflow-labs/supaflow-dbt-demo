@@ -46,7 +46,7 @@ def export_business_models(work):
         for schema, models in (
             ("SUPAFLOW_DEMO_INTERMEDIATE", ("int_sales_pipeline_summary", "int_customer_engagement",
                                             "int_customer_financial_health", "int_customer_purchased_products")),
-            ("SUPAFLOW_DEMO", ("customer_360", "expansion_audience", "excluded_customers")),
+            ("SUPAFLOW_DEMO", ("customer_360", "expansion_audience", "excluded_customers", "receivables_aging")),
         ):
             for name in models:
                 con.execute(f'create table "{name}" as select * from SUPA_DB."{schema}"."{name}"')

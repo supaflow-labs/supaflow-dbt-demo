@@ -36,9 +36,11 @@ flowchart LR
     EN --> C
     C --> A[Expansion audience: 2 customers]
     C --> X[Excluded customers: 13 with reasons]
+    FS --> R[Receivables aging]
+    C --> R
 ```
 
-There are 9 staging views, 4 intermediate views, 3 final tables, and 1 subscriber
+There are 9 staging views, 4 intermediate views, 4 final tables, and 1 subscriber
 status snapshot. Each fact is aggregated independently before joining at customer
 grain. Multiple opportunities, invoices, lines, and events deliberately exercise
 fan-out protection. The DAG in dbt uses seed references so a single `dbt build`
@@ -305,7 +307,7 @@ python scripts/duckdb_demo.py /tmp/customer-expansion-demo
 The runner converts the synthetic seeds to typed Parquet, exposes them as views in
 a local SUPA_DB.duckdb file, and runs the models, snapshot and tests twice.
 Keep that directory intact for the Parquet views. The standalone business.duckdb
-contains only the four intermediate models and three marts for ontology evaluation.
+contains only the four intermediate models and four marts for ontology evaluation.
 The expected answers stay in the test fixture. No managed agent or AWS access is involved.
 Snowflake source freshness checks remain in the Snowflake workflow.
 
@@ -313,3 +315,21 @@ Snowflake source freshness checks remain in the Snowflake workflow.
 select customer_name, paid_invoice_amount
 from expansion_audience order by customer_key;
 ```
+
+### Which outstanding balances need collections follow-up?
+
+The receivables mart keeps one row per open invoice. Sum the remaining balance
+once per invoice. A payment due today is current. An invoice with no due date
+stays in the outstanding total and gets its own unknown bucket.
+
+```sql
+select customer_name, aging_bucket, sum(outstanding_amount) as outstanding_usd,
+       sum(overdue_amount) as overdue_usd
+from receivables_aging
+group by customer_name, aging_bucket
+order by overdue_usd desc, customer_name;
+```
+
+On October 15, 2026, Cedar Demo Manufacturing owes $2,000 past due.
+Orchard Demo Industries owes another $2,000 due November 15 and remains
+eligible for expansion. The fixture records balances at a single point in time.
