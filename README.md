@@ -11,6 +11,11 @@ The deterministic fixture has 15 customer scenarios. **Northstar Demo Labs** and
 have explicit exclusion reasons, including overdue invoices, absent engagement,
 suppressed subscribers, missing identity matches, and an existing add-on purchase.
 
+Watch the [Supaflow Data demo](https://www.supa-flow.io/docs/transformations#video-demo)
+to see how the models identify those two customers. To try it in Supaflow,
+[import this repository from Git](https://www.supa-flow.io/docs/transformations#import-from-git)
+using the Snowflake database and schema described in [Run locally](#run-locally).
+
 ## DAG
 
 ```mermaid
